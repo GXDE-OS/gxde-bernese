@@ -280,6 +280,14 @@ bool SetNoTitleBar(QWindow* window, bool no_title_bar) {
   return internal::SetWaylandNoTitleBar(window, no_title_bar);
 }
 
+bool SetWindowPosition(QWindow* window, const QPoint& position) {
+  return internal::SetWaylandWindowPosition(window, position);
+}
+
+bool IsWindowPositionSupported() {
+  return internal::HasWaylandWindowPosition();
+}
+
 bool HasCompositingManager() {
   xcb_connection_t* connection = X11Info::GetConnection();
   if (!connection) {

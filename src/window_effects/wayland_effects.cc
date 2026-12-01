@@ -44,6 +44,7 @@
 
 #include "protocols/blur-client-protocol.h"
 #include "protocols/dde-shell-client-protocol.h"
+#include "protocols/plasma-shell-client-protocol.h"
 #endif
 
 namespace bernese {
@@ -57,6 +58,7 @@ namespace {
 struct Globals {
   org_kde_kwin_blur_manager* blur = nullptr;
   dde_shell* shell = nullptr;
+  org_kde_plasma_shell* plasma_shell = nullptr;
 };
 
 // Objects we made for the current surface of one window.
@@ -64,6 +66,7 @@ struct Effects {
   wl_surface* surface = nullptr;
   org_kde_kwin_blur* blur = nullptr;
   dde_shell_surface* shell_surface = nullptr;
+  org_kde_plasma_surface* plasma_surface = nullptr;
 };
 
 /**
@@ -97,6 +100,13 @@ void HandleGlobal(void* data, wl_registry* registry, uint32_t name,
     // set_property needs version 2.
     globals->shell = static_cast<dde_shell*>(
         wl_registry_bind(registry, name, &dde_shell_interface, 2));
+  } else if (std::strcmp(interface, org_kde_plasma_shell_interface.name) == 0) {
+    // set_position and set_role exist since version 1.  Bind up to 5 so
+    // skip_taskbar/skip_switcher stay available for callers that ask for them.
+    const uint32_t bind_version = version < 5 ? version : 5;
+    globals->plasma_shell = static_cast<org_kde_plasma_shell*>(
+        wl_registry_bind(registry, name, &org_kde_plasma_shell_interface,
+                         bind_version));
   }
 }
 
@@ -141,7 +151,8 @@ Globals BindGlobals() {
   // Move the globals to the default queue, so we can delete our queue. Qt
   // drops events of objects that have no listener.
   for (void* proxy : {static_cast<void*>(globals.blur),
-           static_cast<void*>(globals.shell)}) {
+           static_cast<void*>(globals.shell),
+           static_cast<void*>(globals.plasma_shell)}) {
     if (proxy) {
       wl_proxy_set_queue(static_cast<wl_proxy*>(proxy), nullptr);
     }
@@ -285,6 +296,10 @@ class Tracker : public QObject {
       dde_shell_surface_destroy(effects->shell_surface);
       effects->shell_surface = nullptr;
     }
+    if (effects->plasma_surface) {
+      org_kde_plasma_surface_destroy(effects->plasma_surface);
+      effects->plasma_surface = nullptr;
+    }
   }
 
   QHash<QWindow*, Effects> effects_;
@@ -417,6 +432,34 @@ bool SetWaylandWindowRadius(QWindow* window, int radius) {
   return true;
 }
 
+bool SetWaylandWindowPosition(QWindow* window, const QPoint& position) {
+  const Globals& globals = GetGlobals();
+  Effects* effects = window && globals.plasma_shell
+      ? GetTracker()->Get(window)
+      : nullptr;
+  if (!effects) {
+    return false;
+  }
+
+  if (!effects->plasma_surface) {
+    effects->plasma_surface =
+        org_kde_plasma_shell_get_surface(globals.plasma_shell, effects->surface);
+    // A normal role keeps the window in the task switcher and normal stacking;
+    // this request only adds a position.
+    org_kde_plasma_surface_set_role(
+        effects->plasma_surface, ORG_KDE_PLASMA_SURFACE_ROLE_NORMAL);
+  }
+  org_kde_plasma_surface_set_position(
+      effects->plasma_surface, position.x(), position.y());
+
+  Flush(window);
+  return true;
+}
+
+bool HasWaylandWindowPosition() {
+  return IsWayland() && GetGlobals().plasma_shell;
+}
+
 bool SetWaylandNoTitleBar(QWindow* window, bool no_title_bar) {
   dde_shell_surface* shell_surface = ShellSurfaceOf(window);
   if (!shell_surface) {
@@ -470,6 +513,16 @@ bool SetWaylandWindowRadius(QWindow* window, int radius) {
 bool SetWaylandNoTitleBar(QWindow* window, bool no_title_bar) {
   Q_UNUSED(window)
   Q_UNUSED(no_title_bar)
+  return false;
+}
+
+bool SetWaylandWindowPosition(QWindow* window, const QPoint& position) {
+  Q_UNUSED(window)
+  Q_UNUSED(position)
+  return false;
+}
+
+bool HasWaylandWindowPosition() {
   return false;
 }
 

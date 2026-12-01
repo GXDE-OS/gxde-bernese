@@ -19,6 +19,7 @@
 #define WINDOW_EFFECTS_WINDOW_EFFECTS_H_
 
 #include "QList"
+#include "QPoint"
 #include "QRect"
 #include "QWindow"
 
@@ -75,6 +76,27 @@ BERNESE_EXPORT bool SetWindowRadius(QWindow* window, int radius);
  * @return True when the request was sent. False otherwise (or not Wayland).
  */
 BERNESE_EXPORT bool SetNoTitleBar(QWindow* window, bool no_title_bar);
+
+/**
+ * @brief Move a window to an explicit global position on Wayland.
+ *
+ * Wayland does not let a client place its own toplevel. The GXDE/UKUI
+ * compositor (and KWin) implement org_kde_plasma_shell, whose set_position
+ * request moves a normal window. Call after show(); without the protocol this
+ * returns false and the compositor keeps placing the window.
+ * @param window Shown window, may be null. Not owned.
+ * @param position Global position in logical pixels.
+ * @return True when the request was sent.
+ */
+BERNESE_EXPORT bool SetWindowPosition(
+    QWindow* window, const QPoint& position);
+
+/**
+ * @brief Check whether SetWindowPosition() can work.
+ *
+ * @return True on Wayland when the compositor has org_kde_plasma_shell.
+ */
+BERNESE_EXPORT bool IsWindowPositionSupported();
 
 /**
  * @brief Check whether an X11 compositing manager is running.

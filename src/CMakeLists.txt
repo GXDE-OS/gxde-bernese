@@ -33,7 +33,7 @@ set(bernese_public_headers ${bernese_public_headers} PARENT_SCOPE)
 set(protocol_dir ${CMAKE_CURRENT_BINARY_DIR}/wayland/protocols)
 set(protocol_sources)
 
-foreach(protocol IN ITEMS blur dde-shell)
+foreach(protocol IN ITEMS blur dde-shell plasma-shell)
   set(xml ${CMAKE_CURRENT_SOURCE_DIR}/window_effects/protocols/${protocol}.xml)
   set(header ${protocol_dir}/${protocol}-client-protocol.h)
   set(code ${protocol_dir}/${protocol}-protocol.c)

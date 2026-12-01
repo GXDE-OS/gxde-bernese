@@ -19,6 +19,7 @@
 #define WINDOW_EFFECTS_WAYLAND_EFFECTS_H_
 
 #include "QList"
+#include "QPoint"
 #include "QRect"
 
 QT_BEGIN_NAMESPACE
@@ -82,6 +83,26 @@ bool SetWaylandWindowRadius(QWindow* window, int radius);
  * @return True when the request was sent.
  */
 bool SetWaylandNoTitleBar(QWindow* window, bool no_title_bar);
+
+/**
+ * @brief Move a Wayland window to a global position.
+ *
+ * Wayland has no standard request for this. The GXDE/UKUI compositor (and
+ * KWin) implement org_kde_plasma_shell, whose set_position request moves a
+ * normal window when honored. Use it after show(), since a window without a
+ * surface cannot be positioned.
+ * @param window Shown window, may be null. Not owned.
+ * @param position Global position in logical pixels.
+ * @return True when the request was sent.
+ */
+bool SetWaylandWindowPosition(QWindow* window, const QPoint& position);
+
+/**
+ * @brief Check whether the compositor has the positioning protocol.
+ *
+ * @return True when org_kde_plasma_shell exists.
+ */
+bool HasWaylandWindowPosition();
 
 }  // namespace internal
 }  // namespace window_effects
