@@ -1,7 +1,7 @@
 pkgname=gxde-bernese
 _pkgname=gxde-bernese
-pkgver=1.0.3
-pkgrel=4
+pkgver=1.0.3.gxde7
+pkgrel=1
 
 pkgdesc='GXDE compatibility library using public Qt APIs (Qt 6)'
 arch=('x86_64' 'aarch64')
@@ -20,10 +20,11 @@ _srcroot() {
   git -C "$startdir" rev-parse --show-toplevel
 }
 
+# Follow debian/changelog so that both packages share one version, and so that
+# the result does not depend on git history (CI uses shallow clones).
 pkgver() {
   cd "$(_srcroot)" || return
-  printf '1.0.0.r%s.g%s\n' "$(git rev-list --count HEAD)" \
-      "$(git rev-parse --short HEAD)"
+  sed -n '1s/^[^(]*(\([^)]*\)).*/\1/p' debian/changelog | tr - .
 }
 
 build() {
