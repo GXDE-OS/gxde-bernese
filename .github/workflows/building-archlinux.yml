@@ -7,6 +7,11 @@ on:
     tags:
       - "*"
 
+# Build check only. Release assets and the pacman repository are published by
+# building-pkg.yml in GXDE-OS/GXDE, called through program-builder.yml.
+permissions:
+  contents: read
+
 jobs:
   archlinux:
     name: Arch Linux (${{ matrix.arch }})
@@ -27,7 +32,7 @@ jobs:
         run: pacman -Syu --needed --noconfirm base-devel git sudo
 
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Prepare unprivileged builder
         run: |
@@ -46,21 +51,10 @@ jobs:
         run: cd arch/ && sudo -u builder makepkg --syncdeps --noconfirm --cleanbuild
 
       - name: Upload package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: archlinux-${{ matrix.arch }}
           path: |
-            *.pkg.tar.zst
-            *.pkg.tar.xz
+            arch/*.pkg.tar.zst
+            arch/*.pkg.tar.xz
           if-no-files-found: error
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
-        env:
-          GITHUB_TOKEN: ${{ secrets.RELEASE_TOCKEN_GITHUB }}
-        with:
-          files: |
-            *.pkg.tar.zst
-            *.pkg.tar.xz
-          generate_release_notes: true
