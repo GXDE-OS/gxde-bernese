@@ -1,3 +1,11 @@
+gxde-bernese (1.0.3-gxde7) unstable; urgency=medium
+
+  * libgxde-bernese-qt6-dev 补上 libwayland-dev 依赖：pkg-config 文件声明了
+    wayland-client，缺少它会让通过 pkg-config 使用本库的包（如 gxde-sendbylan）
+    在配置阶段报 "Package 'wayland-client' ... not found" 而构建失败
+
+ -- shenmo <shenmo@spark-app.store>  Fri, 25 Dec 2026 22:32:00 +0800
+
 gxde-bernese (1.0.3-gxde6) unstable; urgency=medium
 
   * window_effects: add SetWindowPosition()/IsWindowPositionSupported().

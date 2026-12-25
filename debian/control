@@ -14,7 +14,7 @@ Description: GXDE public-Qt compatibility library.
 Package: libgxde-bernese-qt6-dev
 Section: libdevel
 Architecture: any
-Depends: libgxde-bernese-qt6-0 (= ${binary:Version}), qt6-base-dev, libx11-dev, libxcb1-dev, ${misc:Depends}
+Depends: libgxde-bernese-qt6-0 (= ${binary:Version}), qt6-base-dev, libx11-dev, libxcb1-dev, libwayland-dev, ${misc:Depends}
 Description: development files for GXDE Bernese (Qt 6)
  Headers, CMake targets and pkg-config metadata for the GXDE Qt compatibility
  library.
