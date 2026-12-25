@@ -1,6 +1,6 @@
 pkgname=gxde-bernese
 _pkgname=gxde-bernese
-pkgver=1.0.3.gxde7
+pkgver=1.0.3.gxde8
 pkgrel=1
 
 pkgdesc='GXDE compatibility library using public Qt APIs (Qt 6)'
